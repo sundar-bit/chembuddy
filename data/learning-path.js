@@ -39,7 +39,8 @@ const learningPath = {
         pauseWeeks: [],
         previewEmails: [
             'chembuddy.test.sundar@example.com',
-            'chembuddy.test.richa@example.com'
+            'chembuddy.test.richa@example.com',
+            'vraman@siminfosystems.com'     // reviewer: Mr. V. Raman, SimInfoSystems (12 Dec 2026)
         ]
     },
 
