@@ -33,6 +33,9 @@ const learningPath = {
     //               back a week
     //   previewEmails: demo/test accounts that see every finished lesson,
     //               ignoring dates and order (lower case)
+    //   timedAccess: complimentary guests, email -> last day ('YYYY-MM-DD',
+    //               IST, inclusive). Same access as previewEmails until then;
+    //               afterwards the app signs them out.
     schedule: {
         startDate: '2026-11-13',
         openTime: '10:00',
@@ -41,7 +44,10 @@ const learningPath = {
             'chembuddy.test.sundar@example.com',
             'chembuddy.test.richa@example.com',
             'vraman@siminfosystems.com'     // reviewer: Mr. V. Raman, SimInfoSystems (12 Dec 2026)
-        ]
+        ],
+        timedAccess: {
+            'srikanthk@coromandel.murugappa.com': '2026-12-26'   // Mr. Srikanth, Coromandel (Murugappa), 15 days from 12 Dec 2026
+        }
     },
 
     modules: [
@@ -206,7 +212,25 @@ learningPath.hasSchedule = function () {
 // Demo/test accounts that skip the dates and the order.
 learningPath.isPreview = function (email) {
     var list = (this.schedule && this.schedule.previewEmails) || [];
-    return !!email && list.indexOf(String(email).toLowerCase()) !== -1;
+    if (!email) return false;
+    var e = String(email).toLowerCase();
+    if (list.indexOf(e) !== -1) return true;
+    return this.accessUntil(e) !== null && !this.accessExpired(e);
+};
+
+// Complimentary (time-limited) access: last day for this email, or null.
+learningPath.accessUntil = function (email) {
+    var map = (this.schedule && this.schedule.timedAccess) || {};
+    var day = map[String(email || '').toLowerCase()];
+    return day || null;
+};
+
+// True once the IST date is past this email's last day.
+learningPath.accessExpired = function (email) {
+    var until = this.accessUntil(email);
+    if (!until) return false;
+    var istToday = new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
+    return istToday > until;
 };
 
 // Opening day of each module, skipping pause weeks: [Date, Date, …]

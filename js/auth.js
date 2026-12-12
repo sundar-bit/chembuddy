@@ -35,6 +35,13 @@
         history.replaceState(null, '', window.location.pathname);
     }
 
+    // Sent back here by app.html when complimentary access has ended
+    if (window.location.hash === '#access-ended') {
+        loginError.textContent = 'Your complimentary ChemBuddy access has ended. Thank you for trying ChemBuddy. To continue, please contact Sundar.';
+        loginError.classList.add('show');
+        history.replaceState(null, '', window.location.pathname);
+    }
+
     // Check if already logged in
     auth.onAuthStateChanged(function (user) {
         if (user && !registering) {
